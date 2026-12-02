@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "HealthGuardTester",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/HealthGuardTester/bin/Debug/net10.0-windows/win-x64/HealthGuardTester.dll",
+      "cwd": "${workspaceFolder}/HealthGuardTester",
+      "console": "internalConsole",
+      "stopAtEntry": false
+    }
+  ]
+}

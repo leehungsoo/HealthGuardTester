@@ -1,0 +1,136 @@
+<UserControl x:Class="HealthGuardTester.Views.WorkerListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="3*" MinHeight="160" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="6" />
+            <RowDefinition Height="2*" MinHeight="90" />
+        </Grid.RowDefinitions>
+
+        <!-- 목록 조회와 일괄 설정 -->
+        <WrapPanel Grid.Row="0" Margin="0,0,0,10">
+            <Button Content="목록 새로고침" Command="{Binding RefreshCommand}" Margin="0,0,24,0" />
+
+            <TextBlock Text="딜레이(초)" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <TextBox Text="{Binding BulkDelayText, UpdateSourceTrigger=PropertyChanged}"
+                     IsEnabled="{Binding IsIdle}" Width="60" VerticalContentAlignment="Center" />
+            <Button Content="전체 적용" Command="{Binding ApplyDelayCommand}" Margin="6,0,24,0" />
+
+            <Button Content="로그 폴더 열기" Command="{Binding OpenLogFolderCommand}" />
+        </WrapPanel>
+
+        <!-- 근로자 목록 -->
+        <DataGrid Grid.Row="1" ItemsSource="{Binding Workers}" Background="White"
+                  AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                  CanUserAddRows="False" CanUserDeleteRows="False" RowHeight="30"
+                  GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E3E8E6">
+            <!-- 배정이 없는 근로자는 흐리게 표시 -->
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsAssigned, Mode=OneWay}" Value="False">
+                            <Setter Property="Foreground" Value="#9AA3A0" />
+                            <Setter Property="ToolTip" Value="오늘 유효한 작업 배정이 없어 선택할 수 없습니다." />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Width="100" CanUserSort="False">
+                    <DataGridTemplateColumn.HeaderTemplate>
+                        <DataTemplate>
+                            <CheckBox Content="전체 선택"
+                                      IsChecked="{Binding DataContext.AllSelected, Mode=OneWay, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                      Command="{Binding DataContext.ToggleAllCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.HeaderTemplate>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <!-- 실행 중에는 전체를, 평소에는 배정이 없는 행만 비활성화 -->
+                            <Border IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=DataGrid}}">
+                                <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                          IsEnabled="{Binding IsAssigned, Mode=OneWay}" />
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTextColumn Header="번호" Binding="{Binding Idx, Mode=OneWay}" Width="60" />
+                <DataGridTextColumn Header="아이디" Binding="{Binding LoginId, Mode=OneWay}" Width="*" MinWidth="80" />
+                <DataGridTextColumn Header="이름" Binding="{Binding Name, Mode=OneWay}" Width="*" MinWidth="80" />
+                <DataGridTextColumn Header="성별" Binding="{Binding Gender, Mode=OneWay}" Width="50" />
+                <DataGridTextColumn Header="생년월일" Binding="{Binding BirthDate, Mode=OneWay}" Width="95" />
+                <DataGridTextColumn Header="나이" Binding="{Binding Age, Mode=OneWay}" Width="55" />
+                <DataGridTextColumn Header="전화번호" Binding="{Binding Phone, Mode=OneWay}" Width="120" />
+
+                <DataGridTextColumn Header="배정 작업" Binding="{Binding JobTitle, Mode=OneWay}" Width="1.5*" MinWidth="80" />
+                <DataGridTextColumn Header="근무지" Binding="{Binding WorkLocation, Mode=OneWay}" Width="*" MinWidth="80" />
+                <DataGridTextColumn Header="배정 기간" Binding="{Binding AllocationPeriod, Mode=OneWay}" Width="160" />
+
+                <DataGridTemplateColumn Header="딜레이(초)" Width="90">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Margin="2" Padding="2" VerticalContentAlignment="Center"
+                                     Text="{Binding DelayText, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTextColumn Header="상태" Binding="{Binding Status, Mode=OneWay}" Width="100" />
+                <DataGridTextColumn Header="진행" Binding="{Binding Progress, Mode=OneWay}" Width="70" />
+                <DataGridTextColumn Header="현재 위치" Binding="{Binding Position, Mode=OneWay}" Width="150" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- 실행 -->
+        <DockPanel Grid.Row="2" Margin="0,10,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="시작" Command="{Binding StartCommand}" MinWidth="100" Margin="0,0,8,0" />
+                <Button Content="중지" Command="{Binding StopCommand}" MinWidth="100" />
+            </StackPanel>
+
+            <WrapPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding SelectionSummary, Mode=OneWay}" FontWeight="Bold"
+                           VerticalAlignment="Center" Margin="0,0,24,0" />
+                <TextBlock Text="근무 중 전송 횟수" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <TextBox Text="{Binding WorkSendCountText, UpdateSourceTrigger=PropertyChanged}"
+                         IsEnabled="{Binding IsIdle}" Width="60" VerticalContentAlignment="Center"
+                         Margin="0,0,24,0" />
+                <TextBlock Text="랜덤 추가 딜레이 최대(%)" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <TextBox Text="{Binding MaxExtraDelayText, UpdateSourceTrigger=PropertyChanged}"
+                         IsEnabled="{Binding IsIdle}" Width="50" VerticalContentAlignment="Center"
+                         Margin="0,0,24,0" />
+                <CheckBox Content="남아 있는 이전 근무는 종료 후 시작" VerticalAlignment="Center"
+                          IsChecked="{Binding EndLeftoverWork}" IsEnabled="{Binding IsIdle}" />
+            </WrapPanel>
+        </DockPanel>
+
+        <GridSplitter Grid.Row="3" Height="6" HorizontalAlignment="Stretch" Background="Transparent" />
+
+        <!-- 실행 로그 -->
+        <ListBox x:Name="LogList" Grid.Row="4" ItemsSource="{Binding Logs}" Background="White"
+                 VirtualizingPanel.IsVirtualizing="True">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Text, Mode=OneWay}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsError}" Value="True">
+                                        <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</UserControl>

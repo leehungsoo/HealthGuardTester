@@ -1,0 +1,22 @@
+<Window x:Class="HealthGuardTester.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:HealthGuardTester.ViewModels"
+        xmlns:views="clr-namespace:HealthGuardTester.Views"
+        Title="헬스가드 테스트 프로그램" Icon="/Assets/shield.ico"
+        Width="1200" Height="780" MinWidth="960" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BackgroundBrush}">
+
+    <!-- ViewModel 종류에 따라 표시할 화면 -->
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:LoginViewModel}">
+            <views:LoginView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:HomeViewModel}">
+            <views:HomeView />
+        </DataTemplate>
+    </Window.Resources>
+
+    <ContentControl Content="{Binding CurrentViewModel}" Focusable="False" />
+</Window>
