@@ -38,6 +38,13 @@ SDK 설치 후 VS Code 를 다시 시작하고 `dotnet --list-sdks` 에 10.x 가
 
 VS Code 에는 XAML 디자이너(미리보기)가 없으므로 화면은 XAML 을 편집한 뒤 실행해서 확인합니다.
 
+4. 배포
+
+터미널에서:
+       dotnet build -c Release
+
+`HealthGuardTester\bin\Release\net10.0-windows` 위치에 배포용 실행파일이 생성 됩니다.
+
 ## 로그인 API
 
 `POST /api/admin/login`
